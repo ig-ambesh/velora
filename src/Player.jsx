@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {ArrowLeft, Clapperboard, ExternalLink, Play} from 'lucide-react'
 import {ImageArt, ListButton, Meta, Modal, Select} from './common'
 import {PlayButton} from './Feature'
 import {playable} from './data'
+import {Credits, SeasonGuide} from './MovieCredits'
 
 export default function Player({item, play, close, library}) {
   const {embed, episodes, trailer} = item
@@ -10,6 +11,10 @@ export default function Player({item, play, close, library}) {
   const [season, setSeason] = useState(seasons[0])
   const [source, setSource] = useState(play ? embed || episodes[0]?.embed || trailer : '')
   const [episode, setEpisode] = useState(play && !embed ? episodes[0] : null)
+  const playerHead = useRef(null)
+  useEffect(()=>{
+    if (source) playerHead.current?.closest('dialog')?.scrollTo(0,0)
+  },[source,episode])
   const isTrailer = source && source === trailer
   const playEpisode = ep => {
     setSource(ep.embed)
@@ -24,7 +29,7 @@ export default function Player({item, play, close, library}) {
   return <Modal className={'player' + (source ? ' watching' : '')} name={item.title} close={close}>
     {source ?
       <>
-        <div className="player-head"><button className="round" aria-label="Back to details" onClick={() => {setSource('');setEpisode(null)}}><ArrowLeft size={20}/></button>
+        <div className="player-head" ref={playerHead}><button className="round" aria-label="Back to details" onClick={() => {setSource('');setEpisode(null)}}><ArrowLeft size={20}/></button>
           <strong>{item.title}</strong>{isTrailer && <span>Trailer</span>}
         </div>
         <div className="stream">
@@ -45,15 +50,17 @@ export default function Player({item, play, close, library}) {
     {!playing && <div className="details">
       {!source && <><h2>{item.title}</h2><Meta item={item}/></>}
       <div className="actions">
-        <PlayButton item={item} onClick={start}/>
+        {(playable(item) || trailer) && <PlayButton item={item} onClick={start}/>}
         <ListButton item={item} library={library}/>
+        {!playable(item) && !trailer && <span className="not-streaming">No stream available yet</span>}
         {trailer && playable(item) && !isTrailer && <button className="btn secondary" onClick={() => setSource(trailer)}><Clapperboard size={18}/>Trailer</button>}
       </div>
       {item.description && <p>{item.description}</p>}
+      {!source && <Credits item={item}/>}
     </div>}
     {episodes.length > 0 && <div className="episodes">
       <div className="episode-head">
-        <h3>Episodes</h3>
+        <h3>Watch episodes</h3>
         <Select label="Select season" value={'Season ' + season} options={seasons.map(s => 'Season ' + s)}
           onChange={val => setSeason(Number(val.split(' ')[1]))}/>
       </div>
@@ -62,5 +69,6 @@ export default function Player({item, play, close, library}) {
           <span>{String(ep.episode).padStart(2, '0')}</span><b>{ep.title}</b><Play size={18} fill="currentColor"/>
         </button>)}
     </div>}
+    {!source && <SeasonGuide item={item}/>}
   </Modal>
 }

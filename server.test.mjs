@@ -8,7 +8,7 @@ import { createApp } from './server.mjs'
 const movie = { title: 'Demo', type: 'movie', year: 2025, embed: 'https://example.org/movie' }
 const seed = { ...movie, id: 'sample', embed: '', trailer: 'https://example.org/trailer' }
 
-async function fixture(t) {
+async function fixture(t,tmdb) {
   const root = mkdtempSync(join(process.cwd(), '.catalog-test-'))
   writeFileSync(join(root, 'catalog.json'), JSON.stringify([seed]))
   mkdirSync(join(root, 'dist'))
@@ -16,7 +16,7 @@ async function fixture(t) {
   symlinkSync(join(root, 'catalog.json'), join(root, 'dist/link.json'))
   let server, base, cookie
   async function start() {
-    server = createApp({ root, pin: '9870' }).listen(0, '127.0.0.1')
+    server = createApp({ root, pin: '9870',tmdb }).listen(0, '127.0.0.1')
     await once(server, 'listening')
     base = 'http://127.0.0.1:' + server.address().port
   }
@@ -133,4 +133,60 @@ test('simultaneous additions are all persisted', async t => {
   const titles = await api('titles')
   assert.equal(titles.length, 5)
   for (const item of saved) assert.ok(titles.some(t => t.id === item.id))
+})
+
+test('only an authenticated admin can search, preview, publish or refresh TMDB items', async t => {
+  let calls = 0
+  const film = {
+    ...movie, embed:'', genres:['Drama'], description:'First synopsis', rating:7, year:2020,
+    tmdb:{id:123,cast:[{name:'A. Actor'}],seasons:[],creators:[]}, poster:'https://example.org/art.jpg'
+  }
+  const tmdb = {
+    configured:true,
+    search:async()=>{calls++;return {results:[film]}},
+    details:async()=>{calls++;return film},
+    find:async()=>123
+  }
+  const {api,login,restart} = await fixture(t,tmdb)
+  const paths = ['tmdb/status','tmdb/search?q=Demo','tmdb/browse?type=movie','tmdb/details?type=movie&id=123']
+  for (const path of paths) await api(path,'GET',undefined,401)
+  await api('tmdb/refresh','POST',{},401)
+  await api('tmdb/connect','POST',{},401)
+  assert.equal(calls,0)
+  await login()
+  assert.deepEqual(await api('tmdb/status'),{configured:true})
+  assert.equal((await api(paths[1])).results.length,1)
+  await api(paths[3])
+  assert.deepEqual(await api('titles'),[seed])
+  const item = await api('titles','POST',{...film,tmdb:{id:123,cast:[]}},201)
+  assert.deepEqual(item.tmdb.cast,film.tmdb.cast)
+  await api('titles','POST',film,409)
+  await api('titles/'+item.id,'PUT',{...item,embed:movie.embed,featured:true})
+  film.description = 'New synopsis'
+  const result = await api('tmdb/refresh','POST',{})
+  assert.deepEqual(result,{updated:1,skipped:0})
+  await restart()
+  const [updated, untouched] = await api('titles')
+  assert.equal(updated.id,item.id)
+  assert.equal(updated.embed,movie.embed)
+  assert.equal(updated.featured,true)
+  assert.equal(updated.description,film.description)
+  assert.deepEqual(untouched,seed)
+  await api('tmdb/status','GET',undefined,401)
+})
+
+test('refresh does not overwrite an edit made while TMDB is responding', async t=>{
+  const film={...movie,tmdb:{id:123},description:'Remote'}
+  const tmdb={configured:true,details:async()=>film}
+  const {api,login} = await fixture(t,tmdb)
+  await login()
+  const item=await api('titles','POST',film,201)
+  const started=Promise.withResolvers(), waiting=Promise.withResolvers()
+  tmdb.details=async()=>{started.resolve();return waiting.promise}
+  const refresh = api('tmdb/refresh','POST',{})
+  await started.promise
+  await api('titles/'+item.id,'PUT',{...item,description:'Edited locally'})
+  waiting.resolve(film)
+  assert.deepEqual(await refresh,{updated:0,skipped:1})
+  assert.equal((await api('titles'))[0].description,'Edited locally')
 })

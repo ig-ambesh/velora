@@ -1,7 +1,8 @@
-import React, {useEffect, useState} from 'react'
-import {ChevronLeft, Film, LoaderCircle, LockKeyhole, LogOut, Pencil, Plus, Search, Star, Trash2, TvMinimal, X} from 'lucide-react'
+import React, {useEffect, useState, useCallback} from 'react'
+import {ChevronLeft, Download, Film, LoaderCircle, LockKeyhole, LogOut, Pencil, Plus, RefreshCw, Search, Star, Trash2, TvMinimal, X} from 'lucide-react'
 import {request, byQuery, typeName, playable} from './data'
 import {ImageArt, Modal} from './common'
+import TmdbPicker from './TmdbPicker'
 
 const blank = {
   title:'',type:'movie',year:new Date().getFullYear(),rating:'',duration:'',genres:[],
@@ -37,13 +38,26 @@ function Login({onLogin,go}) {
   </main>
 }
 
-function EpisodeEditor({episodes,change}) {
+function EpisodeEditor({episodes,change,seasons}) {
+  const available = (seasons||[]).flatMap(s=>s.episodes)
+  function suggested(ep) {
+    return available.find(x=>x.season===Number(ep.season) && x.episode===Number(ep.episode))?.title || ''
+  }
   function update(i,field,value) {
-    change(episodes.map((ep,n)=> n===i ? {...ep,[field]:value}:ep))
+    change(episodes.map((ep,n)=> {
+      if(n!==i) return ep
+      const next = {...ep,[field]:value}
+      if (['season','episode'].includes(field) && (!ep.title || ep.title === suggested(ep))) {
+        next.title = suggested(next)
+      }
+      return next
+    }))
   }
   function append(){
     const prev=episodes.at(-1)
-    change([...episodes,{season:prev?.season||1,episode:Number(prev?.episode||0)+1,title:'',embed:''}])
+    const next = available.find(x=>!episodes.some(ep=>Number(ep.season)===x.season && Number(ep.episode)===x.episode))
+    change([...episodes, next ? {season:next.season,episode:next.episode,title:next.title,embed:''}
+      : {season:prev?.season||1,episode:Number(prev?.episode||0)+1,title:'',embed:''}])
   }
   return <div className="episode-editor wide">
     {episodes.map((ep,n)=><div className="episode-input" key={n}>
@@ -60,7 +74,7 @@ function EpisodeEditor({episodes,change}) {
 }
 
 function Editor({initial,close,commit}) {
-  const [form,setForm]=useState({...initial, genres:initial.genres.join(', '), rating:initial.rating||''})
+  const [form,setForm]=useState({...initial, year:initial.year||'', genres:initial.genres.join(', '), rating:initial.rating||''})
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const editing = !!form.id
@@ -74,31 +88,39 @@ function Editor({initial,close,commit}) {
     e.preventDefault()
     setBusy(true)
     try {
-      const data = {...form, genres:form.genres.split(',').map(g=>g.trim()).filter(Boolean),
+      const data = {...form, tmdb:form.tmdb?{id:form.tmdb.id}:undefined, genres:form.genres.split(',').map(g=>g.trim()).filter(Boolean),
         year:Number(form.year),rating:Number(form.rating),
         episodes:series ? form.episodes.map(ep=>({...ep,season:Number(ep.season),episode:Number(ep.episode)})) : []}
       await commit('save',data)
     } catch(err) {setError(err.message)}
     finally {setBusy(false)}
   }
-  const name = editing ? 'Edit title' : 'Add title'
-  const needsLink = !(series && form.episodes.length) && !(editing && initial.trailer && form.trailer)
+  const name = editing ? 'Edit title' : form.tmdb ? 'Review import' : 'Add title'
+  const needsLink = !form.tmdb && !(series && form.episodes.length) && !(editing && initial.trailer && form.trailer)
   return <Modal name={name} close={close} className="editor">
     <form onSubmit={save}>
       <div className="editor-head"><h2>{name}</h2></div>
       <div className="editor-fields">
-        <div className="switch wide">
+        {form.tmdb ? <div className="wide imported">
+          <ImageArt className="thumb" item={initial}/>
+          <div>
+            <strong>{typeName(initial)} · TMDB #{initial.tmdb.id}</strong>
+            <span>{[form.tmdb.language, form.tmdb.creators.join(', '), series && form.tmdb.seasons.reduce((n,s)=>n+s.episodes.length,0)+' episode listings'].filter(Boolean).join(' · ')}</span>
+            {!editing && <small>Only you can see this preview until you publish it.</small>}
+          </div>
+        </div> : <div className="switch wide">
           <button type="button" aria-pressed={!series} onClick={()=>change('type','movie')}><Film size={18}/>Movie</button>
           <button type="button" aria-pressed={series} onClick={()=>change('type','series')}><TvMinimal size={18}/>Web Series</button>
-        </div>
+        </div>}
         <label className="wide">Title *<input maxLength="200" required placeholder={series?'Series title':'Movie title'} {...input('title')}/></label>
         <label>Year *<input type="number" min="1800" max="9999" required {...input('year')}/></label>
         <label>Rating out of 10<input type="number" step="0.1" min="0" max="10" placeholder="8.4" {...input('rating')}/></label>
         <label className="wide">Embed link or iframe {needsLink?'*':''}
           <textarea rows="2" maxLength="16000" required={needsLink} placeholder="Paste an HTTPS player URL or your complete iframe code" {...input('embed')}/>
+          {form.tmdb && <small>TMDB supplies title information. Add your own player link for full playback.</small>}
           {series && <small>Use one player for the series, or add links for individual episodes below.</small>}
         </label>
-        {series && <EpisodeEditor episodes={form.episodes} change={value=>change('episodes',value)}/>}
+        {series && <EpisodeEditor episodes={form.episodes} seasons={form.tmdb?.seasons} change={value=>change('episodes',value)}/>}
         <label>Genres<input placeholder="Sci-Fi, Adventure" {...input('genres')}/></label>
         <label>{series?'Season count':'Duration'}<input maxLength="200" placeholder={series?'2 Seasons':'2h 15m'} {...input('duration')}/></label>
         <label>Poster URL<input placeholder="https://… (portrait)" {...input('poster')}/></label>
@@ -110,7 +132,7 @@ function Editor({initial,close,commit}) {
       <div className="editor-foot">
         {error && <p className="error" role="alert">{error}</p>}
         <button type="button" onClick={close} className="btn secondary">Cancel</button>
-        <button type="submit" className="btn primary" disabled={busy}>{busy?'Saving…':editing?'Save changes':'Add title'}</button>
+        <button type="submit" className="btn primary" disabled={busy}>{busy?'Saving…':editing?'Save changes':form.tmdb?'Publish title':'Add title'}</button>
       </div>
     </form>
   </Modal>
@@ -129,14 +151,71 @@ function DeleteTitle({item,close,commit}) {
   </Modal>
 }
 
+function TmdbAction({action,close,done,count}) {
+  const connect = action==='connect'
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+  const heading = connect?'Connect TMDB':'Refresh catalog?'
+  async function submit(e) {
+    e.preventDefault()
+    const form=e.currentTarget
+    setBusy(true)
+    setError('')
+    try {
+      const data = connect ? {apiKey:form.elements.apiKey.value.trim()} : {}
+      if(connect) form.reset()
+      const result = await request('tmdb/'+action,'POST',data)
+      await done(result)
+    }catch(err){setError(err.message)}
+    finally{setBusy(false)}
+  }
+  return <Modal name={heading} close={busy?()=>{}:close} className="confirm">
+    <form onSubmit={submit}>
+      <h2>{heading}</h2>
+      {connect ? <>
+        <p>Enter your TMDB API key once for this installation. Velora validates it and stores it on the server.</p>
+        <label className="connection-key">TMDB API key
+          <input type="password" name="apiKey" autoComplete="off" placeholder="32-character key" required maxLength="32" minLength="32"/>
+        </label>
+      </> : <p>Replace the metadata on {count} linked {count===1?'title':'titles'} with the latest TMDB details, including any edited descriptions or ratings? Your playback links, custom images, and featured selections will stay in place. No titles will be added.</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="actions">
+        <button type="button" className="btn secondary" disabled={busy} onClick={close}>Cancel</button>
+        <button type="submit" className="btn primary" disabled={busy}>
+          {busy?<LoaderCircle size={18} className="spin"/>:null}
+          {connect ? busy?'Connecting…':'Connect' : busy?'Refreshing…':'Refresh'}
+        </button>
+      </div>
+    </form>
+  </Modal>
+}
+
 export default function Admin({go,titles,setTitles,notify}){
   const [auth,setAuth] = useState(null)
   const [query,setQuery] = useState('')
   const [editing,setEditing]=useState(null)
   const [deleting,setDeleting]=useState(null)
+  const [panel,setPanel]=useState('')
+  const [connected,setConnected]=useState(false)
+  const linked = titles.filter(t=>t.tmdb).length
+  const select = useCallback(item=>{setPanel('');setEditing(item)},[])
   useEffect(()=>{
     request('session').then(s=>setAuth(s.authenticated)).catch(()=>setAuth(false))
   },[])
+  useEffect(()=>{
+    if(!auth) return
+    request('tmdb/status').then(s=>setConnected(s.configured)).catch(()=>setConnected(false))
+  },[auth])
+  async function actionComplete(result) {
+    if (result.configured) {
+      setConnected(true)
+      setPanel('picker')
+      return
+    }
+    setTitles(await request('titles'))
+    setPanel('')
+    notify('Updated ' + result.updated + (result.updated===1?' title':' titles') + (result.skipped?' · '+result.skipped+' skipped':''))
+  }
   async function lock() {
     try {
       await request('logout','POST')
@@ -172,6 +251,16 @@ export default function Admin({go,titles,setTitles,notify}){
         <button className="btn primary" onClick={()=>setEditing(blank)}><Plus size={20}/>Add title</button>
       </div>
     </div>
+    <div className="tmdb-toolbar">
+      <div className="tmdb-badge">
+        <img src="/tmdb.svg" alt="TMDB" width="104" height="14"/>
+        <span>{connected?linked+' linked '+(linked===1?'title':'titles'):'Connect to import metadata'}</span>
+      </div>
+      <div className="actions">
+        {connected && linked>0 && <button className="btn secondary" onClick={()=>setPanel('refresh')}><RefreshCw size={16}/>Refresh</button>}
+        <button className="btn secondary import-btn" onClick={()=>setPanel(connected?'picker':'connect')}><Download size={17}/>{connected?'Import from TMDB':'Connect TMDB'}</button>
+      </div>
+    </div>
     <div className="library">
       <div className="library-head">
         <h2>Catalog <small>{titles.length}</small></h2>
@@ -183,7 +272,7 @@ export default function Admin({go,titles,setTitles,notify}){
           <div className="entry-name"><h3>{item.title}{item.featured && <Star aria-label="Featured" fill="currentColor" size={14}/>}</h3>
             <span>{typeName(item)} · {item.year}</span>
           </div>
-          <div className={'availability ' + (playable(item)?'live':'')}>{playable(item)?(item.episodes.length?item.episodes.length + (item.episodes.length===1?' episode':' episodes'):'Player'):'Trailer only'}</div>
+          <div className={'availability ' + (playable(item)?'live':'')}>{playable(item)?(item.episodes.length?item.episodes.length + (item.episodes.length===1?' episode':' episodes'):'Player'):item.trailer?'Trailer only':'Details only'}</div>
           <button className="icon" aria-label={'Edit '+item.title} title="Edit" onClick={()=>setEditing(item)}><Pencil size={18}/></button>
           <button className="icon remove" aria-label={'Delete '+item.title} title="Delete" onClick={()=>setDeleting(item)}><Trash2 size={18}/></button>
         </div>
@@ -192,5 +281,7 @@ export default function Admin({go,titles,setTitles,notify}){
     </div>
     {editing && <Editor initial={editing} close={close} commit={commit}/>}
     {deleting && <DeleteTitle item={deleting} close={close} commit={commit}/>}
+    {panel==='picker' && <TmdbPicker titles={titles} close={()=>setPanel('')} select={select}/>}
+    {['refresh','connect'].includes(panel) && <TmdbAction action={panel} close={()=>setPanel('')} done={actionComplete} count={linked}/>}
   </main>
 }

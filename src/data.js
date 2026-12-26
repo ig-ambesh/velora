@@ -6,7 +6,9 @@ export const typeName = (item) => item.type === 'series' ? 'Web Series' : 'Movie
 export const playable = item => !!(item.embed || item.episodes.length)
 export const normalized = str => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 export const byQuery = (titles, query) => titles.filter(item =>
-  normalized([item.title, item.year, ...item.genres].join(' ')).includes(normalized(query)))
+  normalized([item.title, item.tmdb?.originalTitle, item.tmdb?.imdbId, item.year, ...item.genres,
+    ...(item.tmdb?.creators || []), ...(item.tmdb?.cast || []).map(person=>person.name)]
+    .join(' ')).includes(normalized(query)))
 export function order(items, ids) {
   const rank = new Map(ids.map((id, index) => [id, index]))
   return [...items].sort((a, b) => (rank.get(a.id) ?? ids.length) - (rank.get(b.id) ?? ids.length))

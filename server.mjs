@@ -6,6 +6,8 @@ import {
 } from 'node:fs'
 import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createTMDB } from './tmdb.mjs'
+import { configuredTMDB, metadata, refreshCatalog, setupNetwork } from './tmdb-catalog.mjs'
 
 const here = fileURLToPath(import.meta.url)
 const sessionSeconds = 12 * 60 * 60
@@ -68,11 +70,12 @@ function link(value, artwork = false) {
   return parsed.href
 }
 
-function normalize(data, previous) {
+function normalize(data, previous, tmdb = previous?.tmdb) {
   const { type, year, rating = 0, genres = [], episodes = [] } = data
   const title = text(data.title)
   if (!title) fail(400, 'Enter a title.')
   if (!['movie', 'series'].includes(type)) fail(400, 'Choose Movie or Series.')
+  if (previous?.tmdb && previous.type !== type) fail(400, 'The media type is linked to TMDB.')
   if (!Number.isInteger(year) || year < 1800 || year > 9999) fail(400, 'Enter a four-digit release year.')
   if (!Number.isFinite(rating) || rating < 0 || rating > 10) fail(400, 'Rating must be between 0 and 10.')
   if (!Array.isArray(genres) || genres.length > 30) fail(400, 'Enter up to 30 genres.')
@@ -94,9 +97,10 @@ function normalize(data, previous) {
   items.sort((a, b) => a.season - b.season || a.episode - b.episode)
   const embed = link(data.embed)
   const trailer = link(data.trailer ?? previous?.trailer)
-  if (!embed && !items.length && !(previous?.trailer && trailer)) fail(400, 'Add an embed link.')
+  if (!tmdb && !embed && !items.length && !(previous?.trailer && trailer)) fail(400, 'Add an embed link.')
   return {
     id: previous?.id || randomUUID(), title, type, year, rating,
+    tmdb,
     addedAt: previous ? previous.addedAt : new Date().toISOString(),
     duration: text(data.duration), genres: [...new Set(genres.map(g => text(g, 60)).filter(Boolean))],
     description: text(data.description, 8000), poster: link(data.poster, true),
@@ -121,11 +125,12 @@ function catalog(root) {
   }
 }
 
-function apiHandler(root, pin) {
+function apiHandler(root, pin, tmdb) {
   const db = catalog(root)
   const sessions = new Map()
   const failures = new Map()
   const secret = Buffer.from(pin)
+  let refreshing = false
 
   return async (req, res, path) => {
     const method = req.method
@@ -168,10 +173,70 @@ function apiHandler(root, pin) {
       return json(res, 200, { authenticated: true })
     }
     if (path === '/api/titles' && method === 'GET') return json(res, 200, db.all())
-    if (!authenticated && method !== 'GET') fail(401, 'Sign in to manage titles.')
+    if (!authenticated) fail(401, 'Sign in to manage titles.')
+    if (path.startsWith('/api/tmdb/')) {
+      const params = new URLSearchParams(req.url.slice(req.url.indexOf('?')+1))
+      const type = params.get('type') || 'all'
+      const page = params.get('page') || 1
+      if (path === '/api/tmdb/status' && method === 'GET') {
+        return json(res, 200, {configured:tmdb.configured})
+      }
+      if (path === '/api/tmdb/connect' && method === 'POST') {
+        if (tmdb.configured) fail(409, 'TMDB is already connected.')
+        const {apiKey} = await readBody(req)
+        if (!/^[0-9a-f]{32}$/i.test(text(apiKey, 128))) fail(400, 'Enter the 32-character TMDB API key.')
+        const next = createTMDB({apiKey:apiKey.trim()})
+        await next.browse('movie')
+        // Only initialize a new, private configuration. Never replace a server secret.
+        try {
+          writeFileSync(join(root, '.env.local'), 'TMDB_API_KEY=' + apiKey.trim() + '\n', {mode:0o600, flag:'wx'})
+        } catch {
+          fail(409, 'Set TMDB_API_KEY in the existing server environment and restart Velora.')
+        }
+        tmdb = next
+        return json(res, 200, {configured:true})
+      }
+      if (!tmdb.configured) fail(503, 'Connect TMDB to import titles.')
+      if (path === '/api/tmdb/search' && method === 'GET') {
+        const q = text(params.get('q'))
+        if (/^tt\d{7,10}$/.test(q)) {
+          const types = type === 'all' ? ['movie','series'] : [type]
+          const results = (await Promise.all(types.map(async kind => {
+            const id = await tmdb.find(q,kind)
+            return id && tmdb.details(kind,id)
+          }))).filter(Boolean)
+          return json(res,200,{results,page:1,totalPages:1,totalResults:results.length})
+        }
+        return json(res, 200, await tmdb.search(q,type,page))
+      }
+      if (path === '/api/tmdb/browse' && method === 'GET') {
+        return json(res, 200, await tmdb.browse(type,page,params.get('category') || 'popular'))
+      }
+      if (path === '/api/tmdb/details' && method === 'GET') {
+        return json(res, 200, await tmdb.details(type,params.get('id'),{episodes:params.get('episodes')==='1'}))
+      }
+      if (path === '/api/tmdb/refresh' && method === 'POST') {
+        if (refreshing) fail(409, 'A refresh is already running.')
+        refreshing = true
+        try {
+          return json(res,200,await refreshCatalog(db,tmdb))
+        } finally {
+          refreshing = false
+        }
+      }
+      fail(404,'Unknown endpoint.')
+    }
     if (path === '/api/titles' && method === 'POST') {
-      const item = normalize(await readBody(req))
-      db.save([item, ...db.all()])
+      const data = await readBody(req)
+      // Only accept the reference from the browser. Credits, seasons and other
+      // imported fields must come from the authenticated TMDB client.
+      const imported = data.tmdb ? metadata(await tmdb.details(data.type,data.tmdb.id,{episodes:true})) : undefined
+      const item = normalize(data, undefined, imported)
+      const titles = db.all()
+      if (imported && titles.some(t => t.type===item.type && t.tmdb?.id===imported.id)) {
+        fail(409, 'Already in the catalog. Edit the existing title instead.')
+      }
+      db.save([item, ...titles])
       return json(res, 201, item)
     }
     const match = /^\/api\/titles\/([\w-]+)$/.exec(path)
@@ -219,8 +284,8 @@ function serveAsset(dist, req, res, path) {
   createReadStream(file).on('error', () => res.destroy()).pipe(res)
 }
 
-export function createApp({ root = dirname(here), pin = process.env.ADMIN_PIN || '9870' } = {}) {
-  const api = apiHandler(root, pin)
+export function createApp({ root = dirname(here), pin = process.env.ADMIN_PIN || '9870', tmdb = configuredTMDB(root) } = {}) {
+  const api = apiHandler(root, pin, tmdb)
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
@@ -243,6 +308,7 @@ export function createApp({ root = dirname(here), pin = process.env.ADMIN_PIN ||
 }
 
 if (process.argv[1] === here) {
+  setupNetwork()
   const port = Number(process.env.PORT || 3000)
   createApp().listen(port, '0.0.0.0', () => console.log(`Listening on port ${port}`))
 }

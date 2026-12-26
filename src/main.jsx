@@ -100,6 +100,12 @@ function App(){
       : <Home {...shared}/>}
     <footer className="wrap">
       <Brand onClick={()=>go('')}/>
+      <div className="attribution">
+        <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+          <img src="/tmdb.svg" alt="TMDB" width="96" height="13"/>
+        </a>
+        <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+      </div>
       <button className="admin-link" onClick={()=>go('admin')}><ShieldCheck size={17}/> Admin Panel</button>
     </footer>
     {current && <Player key={current.id} item={current} play={history.state?.play} library={library} close={close}/>}

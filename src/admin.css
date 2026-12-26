@@ -95,3 +95,29 @@
   .editor-foot .btn {height:39px}
   .dashboard .btn {padding-inline:14px}
 }
+.tmdb-toolbar,.imported,.tmdb-badge {display:flex;align-items:center;gap:16px}
+.tmdb-toolbar {
+  justify-content:space-between;
+  padding:17px 26px;
+  background:linear-gradient(110deg,#10272a,#171a1f 50%);
+  border:1px solid #578b843d;border-radius:16px;margin-bottom:24px;
+  flex-wrap:wrap
+}
+.tmdb-badge span {border-left:1px solid #ffffff38;padding:2px 0 2px 16px;color:#d8dddd;font-size:14px}
+.tmdb-toolbar .btn {font-size:14px}
+.tmdb-toolbar .import-btn {background:#eaf8f6;color:#0c1c1b}
+.tmdb-toolbar .import-btn:hover {background:white}
+.imported {font-size:15px}
+.imported span,.imported small {display:block;font-size:13px;color:#bcbcc4;margin-top:3px}
+.imported .thumb {object-fit:cover;width:51px;height:74px;flex-shrink:0;border-radius:5px;padding:0}
+.imported .thumb span {display:none}
+.connection-key {display:block;font-size:14px;margin:20px 0}
+.connection-key input {border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:block;width:100%;font-size:16px;margin:6px 0;background:var(--bg)}
+.confirm h2 {padding-right:29px}
+@media(max-width:740px){
+  .tmdb-toolbar {padding:16px 12px;justify-content:center;gap:15px}
+  .tmdb-toolbar .actions {gap:7px;justify-content:center}
+  .tmdb-toolbar .btn {font-size:13px;height:38px;padding-inline:11px}
+  .tmdb-badge span {font-size:13px}
+  .tmdb-badge img {width:85px}
+}

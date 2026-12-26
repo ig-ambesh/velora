@@ -1,0 +1,44 @@
+.title-credits,.season-guide {overflow-wrap:anywhere}
+.title-facts {display:flex;flex-wrap:wrap;gap:14px 36px;margin:22px 0 0}
+.title-facts dt,.cast-strip li,.cast-heading a,.guide-entry summary,.guide-pages {font-size:13px;color:var(--muted)}
+.title-facts dd {margin:3px 0 0;font-size:15px;font-weight:550}
+.cast-heading {display:flex;align-items:center;justify-content:space-between;margin-top:24px}
+.cast-heading a {display:inline-flex;align-items:center;gap:6px;padding-block:3px}
+.cast-heading a:hover {color:white}
+.cast-strip {
+  display:flex;gap:14px;list-style:none;margin:16px 0 0;padding:0 0 10px;
+  overflow-x:auto;scroll-snap-type:x proximity;
+  scrollbar-width:thin;scrollbar-color:#ffffff30 transparent;
+}
+.cast-strip:focus-visible,.guide-entry summary:focus-visible {outline:2px solid #ffa374;outline-offset:3px}
+.cast-strip li {flex:0 0 102px;text-align:center;scroll-snap-align:start;line-height:1.32}
+.cast-photo {
+  display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;width:72px;height:72px;
+  margin:0 auto 10px;background:#ffffff0e;border:1px solid var(--border);
+  font:700 21px var(--display);
+}
+.cast-photo img {width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+.cast-strip b {display:block;font-size:14px;color:#fff;margin-bottom:3px;font-weight:600}
+.season-guide .episode-head {flex-wrap:wrap;gap:10px}
+.guide-entry {border-top:1px solid var(--border)}
+.guide-entry summary {display:flex;align-items:center;gap:16px;cursor:pointer;padding:13px 0;list-style:none}
+.guide-entry summary::-webkit-details-marker {display:none}
+.guide-entry img {width:20%;max-width:124px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.guide-entry img:not([src]) {display:none}
+.guide-entry b {display:block;color:#fff;font:700 16px/1.35 var(--display);letter-spacing:-.02em;margin-top:3px}
+.guide-entry svg {margin-left:auto}
+.guide-entry[open] svg {transform:rotate(180deg)}
+.guide-entry[open] svg,.guide-entry summary:hover svg {color:var(--accent)}
+.guide-entry p {padding-bottom:16px;color:#d4d4dc;font-size:14px;line-height:1.6}
+.guide-pages {display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px;font-variant-numeric:tabular-nums}
+.guide-pages .round {width:36px;height:36px;color:white}
+@media(max-width:740px){
+  .title-facts {gap:12px 24px;margin-top:17px}
+  .title-facts dd,.guide-entry b {font-size:14px}
+  .cast-strip {gap:10px}
+  .cast-strip li {flex-basis:90px;font-size:12px}
+  .cast-photo {width:62px;height:62px}
+  .cast-strip b {font-size:13px}
+  .guide-entry summary {gap:10px;font-size:12px}
+  .guide-entry img {width:25%;border-radius:6px}
+}

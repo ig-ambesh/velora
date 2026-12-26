@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Info, Play } from 'lucide-react'
 import {ImageArt, ListButton, Meta} from './common'
 import {playable} from './data'
 
-const artworks = {dune:'Dune: Part Two', ramayana:'Ramayana', batman:'The Batman', fallout:'Fallout', interstellar:'Interstellar'}
+const artworks = {dune:'Dune: Part Two', ramayana:'Ramayana: Rise of a Legend', batman:'The Batman', fallout:'Fallout', interstellar:'Interstellar'}
 
 function FilmTitle({item}) {
   if (artworks[item.id] !== item.title) return <h1 className="feature-text">{item.title}</h1>
@@ -59,9 +59,11 @@ export default function Feature({items, library, open}) {
         <Meta item={item}/>
         {item.description && <p className="synopsis">{item.description}</p>}
         <div className="actions">
-          <PlayButton item={item} onClick={() => open(item,true)}/>
+          {playable(item) || item.trailer
+            ? <PlayButton item={item} onClick={() => open(item,true)}/>
+            : <button className="btn primary" onClick={()=>open(item)}><Info size={19}/>More info</button>}
           <ListButton item={item} library={library}/>
-          <button className="round info" title="More info" aria-label={'More info about ' + item.title} onClick={()=>open(item)}><Info size={22}/></button>
+          {(playable(item) || item.trailer) && <button className="round info" title="More info" aria-label={'More info about ' + item.title} onClick={()=>open(item)}><Info size={22}/></button>}
         </div>
       </div>
       {items.length > 1 &&
