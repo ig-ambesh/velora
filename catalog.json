@@ -1,0 +1,500 @@
+[
+  {
+    "id": "dune",
+    "title": "Dune: Part Two",
+    "type": "movie",
+    "year": 2024,
+    "rating": 8.4,
+    "duration": "2h 47m",
+    "genres": [
+      "Sci-Fi",
+      "Adventure",
+      "Drama"
+    ],
+    "description": "Paul Atreides joins Chani and the Fremen in the fight for Arrakis. As his legend grows, he sees a future where victory could cost him everything.",
+    "poster": "/art/dune.webp",
+    "backdrop": "/art/dune-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/Way9Dexny3w",
+    "featured": true
+  },
+  {
+    "id": "batman",
+    "title": "The Batman",
+    "type": "movie",
+    "year": 2022,
+    "rating": 7.8,
+    "duration": "2h 57m",
+    "genres": [
+      "Action",
+      "Crime",
+      "Mystery"
+    ],
+    "description": "A killer leaves a trail of riddles for Batman at the scenes of his crimes, drawing him into a conspiracy that reaches the heart of Gotham.",
+    "poster": "/art/batman.webp",
+    "backdrop": "/art/batman-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/mqqft2x_Aa4",
+    "featured": true
+  },
+  {
+    "id": "fallout",
+    "title": "Fallout",
+    "type": "series",
+    "year": 2024,
+    "rating": 8.3,
+    "duration": "2 Seasons",
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Adventure"
+    ],
+    "description": "Two centuries after nuclear war, Lucy leaves her underground vault to find her father. Her first lesson on the surface is how little her training prepared her.",
+    "poster": "/art/fallout.webp",
+    "backdrop": "/art/fallout-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/V-mugKDQDlg",
+    "featured": true
+  },
+  {
+    "id": "interstellar",
+    "title": "Interstellar",
+    "type": "movie",
+    "year": 2014,
+    "rating": 8.7,
+    "duration": "2h 49m",
+    "genres": [
+      "Sci-Fi",
+      "Adventure",
+      "Drama"
+    ],
+    "description": "As crops fail across Earth, a pilot leaves his children behind to search for a new home beyond a wormhole. Every hour away could cost him years.",
+    "poster": "/art/interstellar.webp",
+    "backdrop": "/art/interstellar-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/zSWdZVtXT7E",
+    "featured": true
+  },
+  {
+    "id": "shogun",
+    "title": "Shōgun",
+    "type": "series",
+    "year": 2024,
+    "rating": 8.6,
+    "duration": "1 Season",
+    "genres": [
+      "Drama",
+      "History",
+      "Adventure"
+    ],
+    "description": "A shipwrecked English pilot lands in Japan in 1600. Through a gifted interpreter, his fate becomes bound to a lord on the brink of civil war.",
+    "poster": "/art/shogun.webp",
+    "backdrop": "/art/shogun-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/yAN5uspO_hk",
+    "featured": false
+  },
+  {
+    "id": "deadpool",
+    "title": "Deadpool & Wolverine",
+    "type": "movie",
+    "year": 2024,
+    "rating": 7.5,
+    "duration": "2h 8m",
+    "genres": [
+      "Action",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "description": "Wade Wilson has hung up his red suit. When his corner of the multiverse faces extinction, he goes looking for a Wolverine willing to save it.",
+    "poster": "/art/deadpool.webp",
+    "backdrop": "/art/deadpool-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/73_1biulkYk",
+    "featured": false
+  },
+  {
+    "id": "lastofus",
+    "title": "The Last of Us",
+    "type": "series",
+    "year": 2023,
+    "rating": 8.4,
+    "duration": "2 Seasons",
+    "genres": [
+      "Drama",
+      "Adventure",
+      "Horror"
+    ],
+    "description": "A smuggler agrees to escort a teenage girl out of a quarantine zone. The journey across an infected America gives them both a reason to keep going.",
+    "poster": "/art/lastofus.webp",
+    "backdrop": "/art/lastofus-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/uLtkt8BonwM",
+    "featured": false
+  },
+  {
+    "id": "oppenheimer",
+    "title": "Oppenheimer",
+    "type": "movie",
+    "year": 2023,
+    "rating": 8.2,
+    "duration": "3h 1m",
+    "genres": [
+      "Biography",
+      "Drama",
+      "History"
+    ],
+    "description": "In the New Mexico desert, J. Robert Oppenheimer leads a secret race to build an atomic bomb. Years later, a closed hearing puts his loyalty on trial.",
+    "poster": "/art/oppenheimer.webp",
+    "backdrop": "/art/oppenheimer-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/uYPbbksJxIg",
+    "featured": false
+  },
+  {
+    "id": "severance",
+    "title": "Severance",
+    "type": "series",
+    "year": 2022,
+    "rating": 8.6,
+    "duration": "2 Seasons",
+    "genres": [
+      "Drama",
+      "Mystery",
+      "Sci-Fi"
+    ],
+    "description": "At Lumon, Mark leaves every memory of work behind when he takes the elevator home. Then a stranger approaches him with news from the office.",
+    "poster": "/art/severance.webp",
+    "backdrop": "/art/severance-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/xEQP4VVuyrY",
+    "featured": false
+  },
+  {
+    "id": "furiosa",
+    "title": "Furiosa: A Mad Max Saga",
+    "type": "movie",
+    "year": 2024,
+    "rating": 7.4,
+    "duration": "2h 29m",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "description": "Taken from the Green Place as a child, Furiosa learns the roads of the Wasteland and bides her time as two warlords fight for control.",
+    "poster": "/art/furiosa.webp",
+    "backdrop": "/art/furiosa-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/XJMuhwVlca4",
+    "featured": false
+  },
+  {
+    "id": "arcane",
+    "title": "Arcane",
+    "type": "series",
+    "year": 2021,
+    "rating": 9.0,
+    "duration": "2 Seasons",
+    "genres": [
+      "Animation",
+      "Action",
+      "Fantasy"
+    ],
+    "description": "As a discovery in Piltover promises to put magic in human hands, two sisters from the city below find themselves on opposite sides of a revolution.",
+    "poster": "/art/arcane.webp",
+    "backdrop": "/art/arcane-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/fXmAurh012s",
+    "featured": false
+  },
+  {
+    "id": "blade",
+    "title": "Blade Runner 2049",
+    "type": "movie",
+    "year": 2017,
+    "rating": 8.0,
+    "duration": "2h 44m",
+    "genres": [
+      "Sci-Fi",
+      "Drama",
+      "Mystery"
+    ],
+    "description": "An LAPD officer digs up a secret that could change what it means to be human. His search for answers leads to a blade runner missing for thirty years.",
+    "poster": "/art/blade.webp",
+    "backdrop": "/art/blade-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/gCcx85zbxz4",
+    "featured": false
+  },
+  {
+    "id": "stranger",
+    "title": "Stranger Things",
+    "type": "series",
+    "year": 2016,
+    "rating": 8.6,
+    "duration": "5 Seasons",
+    "genres": [
+      "Drama",
+      "Fantasy",
+      "Horror"
+    ],
+    "description": "When a boy vanishes in a small Indiana town, his friends find a girl with extraordinary powers and a link to the strange world hiding beneath their own.",
+    "poster": "/art/stranger.webp",
+    "backdrop": "/art/stranger-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/b9EkMc79ZSU",
+    "featured": false
+  },
+  {
+    "id": "spiderman",
+    "title": "Spider-Man: Across the Spider-Verse",
+    "type": "movie",
+    "year": 2023,
+    "rating": 8.5,
+    "duration": "2h 20m",
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "Miles Morales follows Gwen Stacy across the multiverse and meets a society of Spider-People with very different ideas about whom a hero can save.",
+    "poster": "/art/spiderman.webp",
+    "backdrop": "/art/spiderman-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/cqGjhVJWtEg",
+    "featured": false
+  },
+  {
+    "id": "avatar",
+    "title": "Avatar: The Way of Water",
+    "type": "movie",
+    "year": 2022,
+    "rating": 7.5,
+    "duration": "3h 12m",
+    "genres": [
+      "Sci-Fi",
+      "Adventure",
+      "Fantasy"
+    ],
+    "description": "Hunted by a familiar enemy, Jake and Neytiri take their children to a distant reef, where a sea clan teaches them to live beneath the waves.",
+    "poster": "/art/avatar.webp",
+    "backdrop": "/art/avatar-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/d9MyW72ELq0",
+    "featured": false
+  },
+  {
+    "id": "loki",
+    "title": "Loki",
+    "type": "series",
+    "year": 2021,
+    "rating": 8.2,
+    "duration": "2 Seasons",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "description": "Loki slips out of the Avengers’ grasp and into the custody of an agency that polices time. His new assignment is to catch another version of himself.",
+    "poster": "/art/loki.webp",
+    "backdrop": "/art/loki-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/nW948Va-l10",
+    "featured": false
+  },
+  {
+    "id": "dark",
+    "title": "Dark",
+    "type": "series",
+    "year": 2017,
+    "rating": 8.7,
+    "duration": "3 Seasons",
+    "genres": [
+      "Sci-Fi",
+      "Drama",
+      "Mystery"
+    ],
+    "description": "The disappearance of a child exposes secrets shared by four families in a German town, where a passage in the woods leads back through time.",
+    "poster": "/art/dark.webp",
+    "backdrop": "/art/dark-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/ESEUoa-mz2c",
+    "featured": false
+  },
+  {
+    "id": "bear",
+    "title": "The Bear",
+    "type": "series",
+    "year": 2022,
+    "rating": 8.5,
+    "duration": "5 Seasons",
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "description": "A fine dining chef returns to Chicago to run his family’s sandwich shop, bringing exacting standards and a heavy heart into a fiercely independent kitchen.",
+    "poster": "/art/bear.webp",
+    "backdrop": "/art/bear-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/WBlIUsFEnsw",
+    "featured": false
+  },
+  {
+    "id": "inception",
+    "title": "Inception",
+    "type": "movie",
+    "year": 2010,
+    "rating": 8.8,
+    "duration": "2h 28m",
+    "genres": [
+      "Sci-Fi",
+      "Adventure",
+      "Thriller"
+    ],
+    "description": "A thief who steals secrets from sleeping minds gets one chance to return home. First he must plant an idea deep enough for someone to believe it is their own.",
+    "poster": "/art/inception.webp",
+    "backdrop": "/art/inception-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/YoHD9XEInc0",
+    "featured": false
+  },
+  {
+    "id": "johnwick",
+    "title": "John Wick: Chapter 4",
+    "type": "movie",
+    "year": 2023,
+    "rating": 7.6,
+    "duration": "2h 50m",
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "description": "John Wick finds a way to challenge the High Table for his freedom, but a new adversary has the power to turn old friends against him.",
+    "poster": "/art/johnwick.webp",
+    "backdrop": "/art/johnwick-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/qEVUtrk8_B4",
+    "featured": false
+  },
+  {
+    "id": "penguin",
+    "title": "The Penguin",
+    "type": "series",
+    "year": 2024,
+    "rating": 8.6,
+    "duration": "1 Season",
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "description": "With a crime boss dead and Gotham still reeling from a flood, Oz Cobb sees his chance to rise through the ranks of the city’s underworld.",
+    "poster": "/art/penguin.webp",
+    "backdrop": "/art/penguin-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/sfJG6IiA_s8",
+    "featured": false
+  },
+  {
+    "id": "sinner",
+    "title": "Sinners",
+    "type": "movie",
+    "year": 2025,
+    "rating": 7.5,
+    "duration": "2h 18m",
+    "genres": [
+      "Horror",
+      "Thriller",
+      "Drama"
+    ],
+    "description": "Twin brothers return to the Mississippi Delta to open a juke joint. On opening night, the music draws an unexpected crowd to their door.",
+    "poster": "/art/sinner.webp",
+    "backdrop": "/art/sinner-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/bKGxHflevuk",
+    "featured": false
+  },
+  {
+    "id": "andor",
+    "title": "Andor",
+    "type": "series",
+    "year": 2022,
+    "rating": 8.6,
+    "duration": "2 Seasons",
+    "genres": [
+      "Sci-Fi",
+      "Adventure",
+      "Drama"
+    ],
+    "description": "A search for his missing sister puts Cassian Andor on the Empire’s radar and brings him into a growing network of people ready to fight back.",
+    "poster": "/art/andor.webp",
+    "backdrop": "/art/andor-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/cKOegEuCcfw",
+    "featured": false
+  },
+  {
+    "id": "mission",
+    "title": "Mission: Impossible – Dead Reckoning Part One",
+    "type": "movie",
+    "year": 2023,
+    "rating": 7.6,
+    "duration": "2h 44m",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Thriller"
+    ],
+    "description": "Ethan Hunt and his team race to find both halves of a key that could give its owner control over an intelligence capable of rewriting the truth.",
+    "poster": "/art/mission.webp",
+    "backdrop": "/art/mission-wide.webp",
+    "embed": "",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/avz06PDqDbM",
+    "featured": false
+  },
+  {
+    "id": "ramayana",
+    "title": "Ramayana",
+    "type": "movie",
+    "year": 2026,
+    "rating": 0.0,
+    "duration": "3h 15m",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Drama"
+    ],
+    "description": "Prince Rama leaves his kingdom for fourteen years in exile. When Ravana takes Sita across the sea, an unlikely alliance gives Rama a path to Lanka.",
+    "poster": "/art/ramayana.webp",
+    "backdrop": "/art/ramayana-wide.webp",
+    "embed": "https://hdplay4u.net/tt27988879",
+    "episodes": [],
+    "trailer": "https://www.youtube.com/embed/AYkPRN874m8",
+    "featured": true
+  }
+]

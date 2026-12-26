@@ -1,0 +1,97 @@
+.gate {position:relative;isolation:isolate;min-height:95dvh;padding:calc(var(--bar) + 30px) var(--side) 50px;display:grid;place-items:center}
+.gate:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#09090be0,#09090ba6 45%,var(--bg) 99%),url('/art/dune-wide.webp') center 28% / cover}
+.gate+footer {margin-top:0}
+.access {text-align:center;background:#151518ed;border:1px solid var(--border);border-radius:24px;box-shadow:0 15px 70px #0909095e;backdrop-filter:blur(30px);max-width:430px;width:100%;padding:40px}
+.lock {display:grid;place-items:center;margin:0 auto 22px;background:#ff50241c;color:var(--accent);height:58px;width:58px;border-radius:18px}
+.access h1 {font-size:30px;font-weight:800}
+.access p {font-size:15px;margin:12px 0 24px;color:#c5c5cb}
+.access input,.editor input:not([type=checkbox]),.editor textarea {
+  display:block;
+  width:100%;
+  min-width:0;
+  outline:0;
+  color:white;
+  background:#0d0d10;
+  border-radius:10px;
+  padding:12px 14px;
+  font-weight:400;
+  font-size:15px;
+  border:1px solid #ffffff29;
+  transition:border .2s;
+}
+.access input {padding-block:14px;font-size:20px;letter-spacing:8px;text-align:center;border-radius:12px}
+.access input::placeholder {letter-spacing:normal;font-size:16px}
+.access input:focus,.editor input:not([type=checkbox]):focus,.editor textarea:focus {border-color:#ff804f}
+.access .btn {width:100%;margin-top:18px}
+.back-link {display:inline-flex;gap:4px;align-items:center;margin-top:20px;font-size:14px;color:#bbb}
+.back-link:hover {color:white}
+.error,.access p.error,.confirm p.error {font-size:14px;color:#ff967b;line-height:1.4;margin:10px 0 0}
+.dashboard {max-width:1140px}
+.dashboard .btn,.editor .btn,.confirm .btn {height:43px;font-size:14px;gap:7px;padding-inline:19px}
+.library {border:1px solid var(--border);border-radius:18px;overflow:hidden;background:#131315}
+.library-head,.entry,.switch,.editor-head,.editor-foot,.switch button,.editor-fields label.check {display:flex;align-items:center}
+.library-head {justify-content:space-between;gap:15px;padding:20px 32px}
+.library-head h2 {font-size:22px}
+.library-head small {font-size:14px;color:var(--muted);margin-left:5px}
+.library-head .find {width:250px;background:#ffffff06}
+.entry {padding:14px 26px 14px 32px;gap:18px;border-top:1px solid var(--border)}
+.entry .thumb {width:42px;height:62px;border-radius:5px;object-fit:cover;flex-shrink:0;padding:0}
+.thumb.fallback-art svg {width:18px}
+.thumb.fallback-art span {display:none}
+.entry-name {flex:1;min-width:0}
+.entry-name h3 {font-size:16px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.entry-name h3 svg {margin-left:10px;color:var(--accent)}
+.entry-name span {font-size:14px;color:var(--muted)}
+.availability {color:#c1c1c8;background:#ffffff0b;padding:4px 11px;font-size:13px;border-radius:16px;margin-right:21px}
+.availability.live {color:#6cdeaa;background:#62d8a117}
+.entry button {color:#aaaab1;border-radius:50%}
+.entry button:hover {color:white;background:#ffffff0d}
+.entry button.remove:hover {color:#ff7150}
+.no-results {padding:70px;text-align:center;color:var(--muted)}
+.editor {width:690px;--pad:28px}
+.editor-head {padding:20px var(--pad);border-bottom:1px solid var(--border)}
+.editor-head h2 {font-size:24px}
+.editor .dialog-inner>.close {top:15px}
+.editor-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding:22px var(--pad)}
+.wide {grid-column:1/-1}
+.switch {padding:4px;background:#0c0c0f;border-radius:12px;gap:6px}
+.switch button {flex:1;justify-content:center;gap:9px;border-radius:9px;font-size:15px;font-weight:650;min-height:42px;color:#a4a4ad}
+.switch button[aria-pressed=true] {color:white;background:#303035}
+.switch button[aria-pressed=true] svg {color:var(--accent)}
+.editor-fields label {display:grid;align-content:start;font-size:14px;font-weight:550;gap:6px;color:#efeff3;min-width:0}
+.editor-fields textarea {resize:vertical;min-height:68px}
+.editor-fields label.check {gap:11px;padding-block:4px;cursor:pointer}
+.editor-fields input[type=checkbox] {height:18px;width:18px;accent-color:var(--accent);cursor:pointer;margin:0}
+.editor-fields small {color:#a8a8b0;font-size:13px;font-weight:400}
+.episode-input {display:grid;grid-template-columns:90px 90px minmax(0,1fr) 34px;gap:10px;padding:14px;background:#ffffff05;border:1px solid var(--border);border-radius:15px;margin-bottom:11px}
+.episode-input button {align-self:end;margin-bottom:8px}
+.editor-foot {position:sticky;bottom:0;z-index:1;justify-content:flex-end;gap:12px;background:#1d1d21;padding:16px var(--pad);border-top:1px solid var(--border);flex-wrap:wrap}
+.editor-foot .error {flex:1;min-width:150px;margin:0}
+.confirm {width:420px}
+.confirm .dialog-inner {padding:30px}
+.confirm p {color:#bbb;margin:20px 0 24px;overflow-wrap:anywhere}
+.confirm .actions {justify-content:flex-end}
+@media(max-width:740px){
+  .access {padding:28px 22px}
+  .library-head {padding:15px 13px}
+  .library-head h2 {font-size:18px;flex-shrink:0}
+  .library-head .find {width:160px;padding:0 10px;gap:6px}
+  .entry {padding:12px;gap:7px}
+  .entry .thumb {width:33px;height:51px}
+  .entry-name {padding-inline:5px}
+  .entry-name h3 {font-size:14px}
+  .entry-name span {font-size:12px}
+  .entry button {width:28px}
+  .availability {display:none}
+  .editor {--pad:16px}
+  .editor-fields {gap:14px 10px;padding-block:16px}
+  .editor input:not([type=checkbox]),.editor textarea {padding:11px 9px;font-size:16px}
+  .editor-fields label {font-size:13px}
+  .episode-input {padding:10px;grid-template-columns:repeat(2,minmax(0,1fr)) 34px}
+  .episode-input label:nth-of-type(3) {grid-column:1/-1}
+  .episode-input button {grid-area:1/3}
+  .editor-foot {padding-block:12px}
+  .editor-foot .error {flex-basis:100%}
+  .editor-foot .btn {height:39px}
+  .dashboard .btn {padding-inline:14px}
+}

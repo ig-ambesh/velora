@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" fill="none">
+ <defs>
+  <linearGradient id="flare" x1="0" y1="0" x2="0.4" y2="1">
+   <stop stop-color="#ff9e38"/><stop offset=".55" stop-color="#ff5b21"/><stop offset="1" stop-color="#ff391e"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#flare)" d="M2.9 7.8C2.9 3 7.1 1.15 10.9 3.4l26.65 14.85c2.75 1.52 2.66 5.12-.11 6.63L10.4 39.65c-3.9 2.13-7.55-.21-7.55-4.55v-7.69l20.05-10.8z"/>
+ <path fill="#ff5928" d="M2.9 7.8 14.5 14l-3.02 9.05-8.63 4.36z"/>
+ <path fill="#d92e0a" d="m2.9 7.8 20 8.81-10.81 5.84z"/>
+</svg>
