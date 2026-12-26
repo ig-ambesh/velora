@@ -47,28 +47,22 @@ export function metadata(details) {
 // Work from a snapshot, then compare against the live records. An admin edit
 // made while TMDB was responding always wins.
 export async function refreshCatalog(db, client) {
-  const original = db.all().filter(t => t.tmdb?.id)
+  const original = (await db.rows()).filter(row => row.title_data.tmdb?.id)
   const queue = [...original]
-  const updates = new Map()
   let updated = 0
   async function worker() {
     while(queue.length) {
-      const item = queue.shift()
+      const row = queue.shift()
+      const item = row.title_data
       try {
-        const latest = await client.details(item.type, item.tmdb.id, {episodes:true})
-        updates.set(item.id, {before:JSON.stringify(item), after:enrich(item,latest)})
+        const latest = await client.details(item.type,item.tmdb.id,{episodes:true})
+        await db.change(row,enrich(item,latest))
+        updated++
       } catch {
-        // A partial outage must not clear previously saved metadata or links.
+        // Keep the existing record if TMDB fails or a concurrent edit wins.
       }
     }
   }
   await Promise.all([worker(),worker(),worker()])
-  const titles = db.all().map(item => {
-    const update = updates.get(item.id)
-    if (!update || update.before !== JSON.stringify(item)) return item
-    updated++
-    return update.after
-  })
-  if (updated) db.save(titles)
-  return {updated, skipped:original.length-updated}
+  return {updated,skipped:original.length-updated}
 }

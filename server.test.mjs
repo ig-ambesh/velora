@@ -8,15 +8,41 @@ import { createApp } from './server.mjs'
 const movie = { title: 'Demo', type: 'movie', year: 2025, embed: 'https://example.org/movie' }
 const seed = { ...movie, id: 'sample', embed: '', trailer: 'https://example.org/trailer' }
 
+import {supabaseCatalog} from './supabase.mjs'
+function fakeDatabase(root) {
+  const rows=[{id:seed.id,title_data:seed,revision:'original',position:1}]
+  let count=1
+  return supabaseCatalog(root,{SUPABASE_URL:'https://example.supabase.co',SUPABASE_SECRET_KEY:'sb_secret_test'},async(url,options)=>{
+    const params=new URL(url).searchParams
+    assert.equal(options.headers.apikey,'sb_secret_test')
+    assert.equal(options.headers.Authorization,undefined)
+    const data=options.body && JSON.parse(options.body)
+    if(options.method==='POST'){
+      if(data.title_data.tmdb && rows.some(row=>row.title_data.tmdb?.id===data.title_data.tmdb.id)) return new Response(null,{status:409})
+      const row={...data,position:++count,revision:'version'+count}
+      rows.unshift(row)
+      return Response.json([row])
+    }
+    const match=rows.filter(row=>['id','revision'].every(k=>!params.has(k)||params.get(k)==='eq.'+row[k]))
+    if(options.method==='PATCH') for(const row of match) Object.assign(row,data)
+    if(options.method==='DELETE') for(const row of match) rows.splice(rows.indexOf(row),1)
+    return Response.json(match)
+  })
+}
+test('missing Supabase configuration never falls back to disk',async()=>{
+  await assert.rejects(supabaseCatalog('/missing',{}).rows(),{status:503})
+})
+
 async function fixture(t,tmdb) {
   const root = mkdtempSync(join(process.cwd(), '.catalog-test-'))
   writeFileSync(join(root, 'catalog.json'), JSON.stringify([seed]))
   mkdirSync(join(root, 'dist'))
   writeFileSync(join(root, 'dist/index.html'), 'app')
   symlinkSync(join(root, 'catalog.json'), join(root, 'dist/link.json'))
+  const db=fakeDatabase(root)
   let server, base, cookie
   async function start() {
-    server = createApp({ root, pin: '9870',tmdb }).listen(0, '127.0.0.1')
+    server = createApp({ root, pin: '9870',tmdb,db }).listen(0, '127.0.0.1')
     await once(server, 'listening')
     base = 'http://127.0.0.1:' + server.address().port
   }

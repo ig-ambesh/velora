@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import {
-  createReadStream, mkdirSync, readFileSync, realpathSync, renameSync,
+  createReadStream, realpathSync,
   statSync, writeFileSync,
 } from 'node:fs'
 import { dirname, extname, join, resolve, sep } from 'node:path'
@@ -108,25 +108,9 @@ function normalize(data, previous, tmdb = previous?.tmdb) {
   }
 }
 
-// There is one writer (this process). Keep each read-modify-rename synchronous so
-// simultaneous saves cannot overwrite one another or expose a partial JSON file.
-function catalog(root) {
-  const file = join(root, 'data', 'titles.json')
-  const seed = join(root, 'catalog.json')
-  return {
-    all() {
-      return JSON.parse(readFileSync(statSync(file, { throwIfNoEntry: false }) ? file : seed, 'utf8'))
-    },
-    save(titles) {
-      mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
-      writeFileSync(file + '.tmp', JSON.stringify(titles, null, 2), { mode: 0o600 })
-      renameSync(file + '.tmp', file)
-    },
-  }
-}
+import {supabaseCatalog} from './supabase.mjs'
 
-function apiHandler(root, pin, tmdb) {
-  const db = catalog(root)
+function apiHandler(root, pin, tmdb, db) {
   const sessions = new Map()
   const failures = new Map()
   const secret = Buffer.from(pin)
@@ -172,7 +156,7 @@ function apiHandler(root, pin, tmdb) {
       res.setHeader('Set-Cookie', `admin_session=${id}; Max-Age=${sessionSeconds}` + cookie)
       return json(res, 200, { authenticated: true })
     }
-    if (path === '/api/titles' && method === 'GET') return json(res, 200, db.all())
+    if (path === '/api/titles' && method === 'GET') return json(res, 200, (await db.rows()).map(row=>row.title_data))
     if (!authenticated) fail(401, 'Sign in to manage titles.')
     if (path.startsWith('/api/tmdb/')) {
       const params = new URLSearchParams(req.url.slice(req.url.indexOf('?')+1))
@@ -232,23 +216,16 @@ function apiHandler(root, pin, tmdb) {
       // imported fields must come from the authenticated TMDB client.
       const imported = data.tmdb ? metadata(await tmdb.details(data.type,data.tmdb.id,{episodes:true})) : undefined
       const item = normalize(data, undefined, imported)
-      const titles = db.all()
-      if (imported && titles.some(t => t.type===item.type && t.tmdb?.id===imported.id)) {
-        fail(409, 'Already in the catalog. Edit the existing title instead.')
-      }
-      db.save([item, ...titles])
+      await db.add(item)
       return json(res, 201, item)
     }
     const match = /^\/api\/titles\/([\w-]+)$/.exec(path)
     if (match && ['PUT', 'DELETE'].includes(method)) {
       const data = method === 'PUT' && await readBody(req)
-      const titles = db.all()
-      const index = titles.findIndex(item => item.id === match[1])
-      if (index < 0) fail(404, 'Title not found.')
-      if (method === 'DELETE') titles.splice(index, 1)
-      else titles[index] = normalize(data, titles[index])
-      db.save(titles)
-      return json(res, 200, method === 'DELETE' ? { deleted: true } : titles[index])
+      const row = await db.get(match[1])
+      const item = method==='PUT' ? normalize(data,row.title_data) : null
+      await db.change(row,item)
+      return json(res,200,item || {deleted:true})
     }
     fail(404, 'Unknown endpoint.')
   }
@@ -284,8 +261,8 @@ function serveAsset(dist, req, res, path) {
   createReadStream(file).on('error', () => res.destroy()).pipe(res)
 }
 
-export function createApp({ root = dirname(here), pin = process.env.ADMIN_PIN || '9870', tmdb = configuredTMDB(root) } = {}) {
-  const api = apiHandler(root, pin, tmdb)
+export function createApp({ root = dirname(here), pin = process.env.ADMIN_PIN || '9870', tmdb = configuredTMDB(root), db = supabaseCatalog(root) } = {}) {
+  const api = apiHandler(root, pin, tmdb, db)
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
